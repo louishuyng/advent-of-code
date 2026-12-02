@@ -23,6 +23,45 @@ func main() {
 		fmt.Println(err)
 	}
 
+	distances := calculateDistanceInstructions(
+		rearrangeInstructions(instructions),
+	)
+	fmt.Println(distances)
+}
+
+func rearrangeInstructions(instructions []ColorInstr) []ColorInstr {
+	fmt.Println("Before", instructions)
+	current := Red
+	newInstructions := make([]ColorInstr, len(instructions))
+	position := 0
+
+	hash := make(map[ColorInstr]int)
+
+	for _, instruction := range instructions {
+		hash[instruction] += 1
+	}
+
+	for position != len(instructions) {
+		for {
+			if hash[current] > 0 {
+				newInstructions[position] = current
+				hash[current] -= 1
+				position++
+				break
+			} else {
+				current -= 1
+				if current < 0 {
+					current = 6
+				}
+			}
+		}
+	}
+
+	fmt.Println("After", newInstructions)
+	return newInstructions
+}
+
+func calculateDistanceInstructions(instructions []ColorInstr) int {
 	current := Red
 	distances := 0
 
@@ -39,7 +78,7 @@ func main() {
 		// fmt.Println(distances, add, current)
 	}
 
-	fmt.Println(distances)
+	return (distances)
 }
 
 func readInstructions(filename string) ([]ColorInstr, error) {
@@ -57,6 +96,8 @@ func readInstructions(filename string) ([]ColorInstr, error) {
 			result = append(result, Red)
 		case "o":
 			result = append(result, Organe)
+		case "y":
+			result = append(result, Yellow)
 		case "g":
 			result = append(result, Green)
 		case "b":
