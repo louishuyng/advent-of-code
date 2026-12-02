@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 	"os"
 	"strconv"
 	"strings"
@@ -9,6 +10,7 @@ import (
 
 func main() {
 	result := 1
+	partTwo := true
 
 	numbers, err := readFileLineByLine("input")
 	if err != nil {
@@ -29,11 +31,19 @@ func main() {
 	stack := make([]int, 3)
 
 	for slot != 0 {
-		largest := findLargest(frequency)
-		stack[slot-1] = largest
-		frequency[largest] = 0
+		var found int
+		if partTwo {
+			found = findMinimum(frequency)
+			frequency[found] = math.MaxInt
+		} else {
+			found = findLargest(frequency)
+			frequency[found] = 0
+		}
+
+		stack[slot-1] = found
 		slot -= 1
 	}
+	fmt.Println(stack)
 
 	for _, number := range stack {
 		result *= number
@@ -70,6 +80,20 @@ func findLargest(numbers map[int]int) int {
 	for key, number := range numbers {
 		if number > max {
 			max = number
+			result = key
+		}
+	}
+
+	return result
+}
+
+func findMinimum(numbers map[int]int) int {
+	min := math.MaxInt
+	var result int
+
+	for key, number := range numbers {
+		if number < min {
+			min = number
 			result = key
 		}
 	}
