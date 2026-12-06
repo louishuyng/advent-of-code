@@ -18,56 +18,39 @@ type Matrix [][]Tile
 func main() {
 	matrix, err := readMatrix("input")
 	if err != nil {
-		fmt.Println(err)
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
 	}
 
-	fmt.Println(matrix)
-	xBound := len(matrix)
-	yBound := len(matrix[0])
-	fmt.Println("xBound", xBound)
-	fmt.Println("yBound", yBound)
-
-	// Debug Line
-	// fmt.Println(howManySquareHere(matrix, 0, 0, xBound, yBound))
-
-	var result int
-
-	for x := range xBound {
-		for y := range yBound {
-			result += howManySquareHere(matrix, x, y, xBound, yBound)
-		}
-
-	}
-
-	fmt.Println(result)
+	aligned, total := countSquares(matrix)
+	fmt.Println("Part 1:", aligned)
+	fmt.Println("Part 2:", total)
 }
 
-func howManySquareHere(matrix Matrix, x, y, xBound, yBound int) int {
-	var result int
-	if matrix[x][y] != Tree {
-		return result
+func countSquares(matrix Matrix) (aligned, total int) {
+	height, width := len(matrix), len(matrix[0])
+	for row, tiles := range matrix {
+		for col, tile := range tiles {
+			if tile != Tree {
+				continue
+			}
+			// Start at the topmost corner (leftmost on ties), then walk clockwise.
+			for dx := 1; col+dx < width && row+dx < height; dx++ {
+				for dy := 0; dy <= col && row+dx+dy < height; dy++ {
+					if matrix[row+dy][col+dx] != Tree ||
+						matrix[row+dy+dx][col+dx-dy] != Tree ||
+						matrix[row+dx][col-dy] != Tree {
+						continue
+					}
+					total++
+					if dy == 0 {
+						aligned++
+					}
+				}
+			}
+		}
 	}
-
-	for base := y + 1; base < yBound; base++ {
-		if matrix[x][base] != Tree {
-			continue
-		}
-		factor := base - y
-		if x+factor > xBound-1 {
-			break
-		}
-
-		if matrix[x+factor][base] == Tree && matrix[x+factor][y] == Tree {
-			fmt.Println(x, y)
-			fmt.Println(x, factor)
-			fmt.Println(x+factor, factor)
-			fmt.Println(x+factor, y)
-			fmt.Println("=========")
-			result++
-		}
-	}
-
-	return result
+	return aligned, total
 }
 
 func readMatrix(filename string) (Matrix, error) {
