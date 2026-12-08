@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 )
 
@@ -34,6 +35,7 @@ func main() {
 		total += minInstructions(line)
 	}
 	fmt.Println("Part 1:", total)
+	fmt.Println("Part 2:", minInstructions(slices.Concat(barCode...)))
 }
 
 func minInstructions(line BarCodeLine) int {
